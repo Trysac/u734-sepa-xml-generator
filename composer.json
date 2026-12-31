@@ -1,0 +1,39 @@
+{
+    "name": "trysac/u734-sepa-xml-generator",
+    "description": "Generates SEPA credit transfer files in pain.001 XML from typed PHP objects, with IBAN checks, exact totals and grouped payments",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Miguel Gomez"
+        }
+    ],
+    "homepage": "https://github.com/Trysac/u734-sepa-xml-generator",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Trysac\\SepaXmlGenerator\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Trysac\\SepaXmlGenerator\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.4.1"
+        },
+        "sort-packages": true
+    }
+}

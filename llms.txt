@@ -1,0 +1,16 @@
+# sepa-xml-generator
+
+> Generates SEPA credit transfer files in pain.001 XML from typed PHP objects, with IBAN checks, exact totals and grouped payments Composer package `trysac/u734-sepa-xml-generator`, namespace `Trysac\SepaXmlGenerator`, MIT
+> licensed, PHP >= 8.4, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
