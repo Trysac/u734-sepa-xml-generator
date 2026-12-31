@@ -2,26 +2,21 @@
 
 ## Threat model
 
-`trysac/u734-sepa-xml-generator` is a pure library without I/O. The main risks are:
+`trysac/u734-sepa-xml-generator` is a library without I/O and without runtime dependencies. It builds XML strings from caller data. The risks are:
 
-- **Supply chain**: a compromised Composer package, plugin or CI action. Mitigation: standard
-  library only, every package pinned by the committed `composer.lock`, Composer plugins disabled
-  (`allow-plugins: false`), `composer audit` (Packagist security advisories) and OSV-Scanner over
-  `composer.lock` in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` and `auth.json` files are never committed.
-- **Insecure code**: code evaluation, command injection, object injection through
-  `unserialize()`, disabled TLS verification. Mitigation: PHPStan at level max with the strict
-  rules, `declare(strict_types=1)` everywhere, and the factory's Semgrep rules
-  (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never `unserialize()` untrusted data; never build a shell
-  command line from data.
+- **Untrusted input**: callers may pass hostile strings. Defended: IBAN input is limited to 64 bytes and checked by format, country length and checksum; text is limited to 1024 bytes, must be valid UTF-8 and is restricted to the SEPA character set; names, references and identifiers are length-checked; all values written into the XML are escaped with `htmlspecialchars` (`ENT_XML1 | ENT_QUOTES`, UTF-8); the file is refused when any problem is found.
+- **Injection into the XML**: element names and the namespace are fixed in the code; caller data is never used as a tag or attribute name.
+- **Amount manipulation**: floats and booleans are refused with `TypeError`; decimal strings are limited to 2 decimals and 9 integer digits; control sums are computed from integer cents.
 
-## Publishing
+Not defended:
 
-Releases are git tags; publishing on Packagist needs an account linked to this repository, whose
-credentials are never stored in the repository.
+- The library does not check that an IBAN or BIC belongs to a real, open or reachable account. The IBAN check is format, country length and checksum only; the BIC check is format only.
+- The XML is not validated against the official XSD; a schema violation that the code does not test for is not detected.
+- The library does not sign, encrypt or authenticate the file, and does not check the sender or the recipient.
+- The message identifier and creation time are caller-supplied; the library does not guarantee uniqueness across files.
+- Limits are enforced per call: at most 10000 payments per file, and at most 100 problems are reported in one error.
+- The library does not defend the transport of the file to the bank.
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+## Reporting
+
+To report a vulnerability, open a private advisory on the GitHub repository of the project.
