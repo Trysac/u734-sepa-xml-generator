@@ -56,6 +56,7 @@ final class TransferFile
         if (1 !== preg_match('/^[A-Za-z0-9\/\-?:().,\'+]{1,28}\z/', $messageId)) {
             self::note($problems, 'messageId', 'must be 1 to 28 characters of the SEPA set without spaces');
         }
+        self::checkSlashes($messageId, 'messageId', $problems);
         $initiator = self::clean($initiatingParty, 70, $truncateNames, 'initiatingParty', $problems);
         $fileDebtor = self::account($debtor, 'debtor', $truncateNames, $problems);
         if ([] === $payments) {
@@ -84,6 +85,7 @@ final class TransferFile
                 self::note($problems, $path . '.executionDate', 'must be a valid date as YYYY-MM-DD');
             }
             $endToEnd = null === $payment->endToEndId ? 'NOTPROVIDED' : self::clean($payment->endToEndId, 35, false, $path . '.endToEndId', $problems);
+            self::checkSlashes($endToEnd, $path . '.endToEndId', $problems);
             $remittance = null === $payment->remittance ? null : self::clean($payment->remittance, 140, false, $path . '.remittance', $problems);
             if ([] !== $problems) {
                 continue;
@@ -160,6 +162,18 @@ final class TransferFile
     {
         if (count($problems) < self::MAX_PROBLEMS) {
             $problems[$path] = $message;
+        }
+    }
+
+    /**
+     * Applies the EPC rule for slashes in identifiers.
+     *
+     * @param array<string, string> $problems
+     */
+    private static function checkSlashes(string $identifier, string $path, array &$problems): void
+    {
+        if (str_starts_with($identifier, '/') || str_ends_with($identifier, '/') || str_contains($identifier, '//')) {
+            self::note($problems, $path, 'must not start or end with a slash or contain two slashes in a row');
         }
     }
 

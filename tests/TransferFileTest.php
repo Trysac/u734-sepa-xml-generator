@@ -191,6 +191,24 @@ final class TransferFileTest extends TestCase
         self::assertStringContainsString('<CreDtTm>2024-05-01T09:30:00Z</CreDtTm>', $xml);
     }
 
+    public function testIdentifiersFollowTheSlashRule(): void
+    {
+        $now = new \DateTimeImmutable('2024-05-01T09:30:00+00:00');
+        foreach (['/M1', 'M1/', 'M//1'] as $id) {
+            $problems = self::problems(static fn() => new TransferFile($id, $now, 'A', self::debtor(), [self::pay()]));
+            self::assertSame(['messageId'], array_keys($problems), $id);
+            $problems = self::problems(static fn() => self::make([self::pay(endToEndId: $id)]));
+            self::assertSame(['payments[0].endToEndId'], array_keys($problems), $id);
+        }
+        self::assertStringContainsString('<EndToEndId>E/1</EndToEndId>', self::make([self::pay(endToEndId: 'E/1')])->toXml());
+    }
+
+    public function testEmptyEndToEndIdIsRefused(): void
+    {
+        $problems = self::problems(static fn() => self::make([self::pay(endToEndId: '')]));
+        self::assertSame(['payments[0].endToEndId'], array_keys($problems));
+    }
+
     private static function debtor(): Account
     {
         return new Account('Acme GmbH', 'DE89370400440532013000', 'COBADEFFXXX');

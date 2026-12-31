@@ -42,7 +42,8 @@ Options and behaviour:
 - Versions: `TransferFile::PAIN_001_001_09` (default, namespace `urn:iso:std:iso:20022:tech:xsd:pain.001.001.09`) and `TransferFile::PAIN_001_001_03`.
 - Amounts: integers of cents or decimal strings with at most 2 decimals. A float or a boolean throws `TypeError`. Zero, negative values and more than 2 decimals are refused with their reason. The currency must be `EUR`.
 - Identifiers: the message identifier and the creation time are arguments, so two runs with the same arguments give identical bytes. The creation time is written in UTC.
-- `EndToEndId`: at most 35 characters; `NOTPROVIDED` when missing.
+- `EndToEndId`: at most 35 characters; `NOTPROVIDED` when missing. An empty text is refused; pass `null` to leave it out.
+- Slashes: the message identifier and the `EndToEndId` must not start or end with `/` nor contain `//`.
 - Grouping: one `PmtInf` block per execution date and debtor account, in order of first appearance, each with its own `NbOfTxs` and `CtrlSum`.
 - Errors: all problems of a file are collected, keyed by path such as `payments[0].iban` and `payments[3].amount`. At most 100 problems are kept.
 - Limits: 10000 payments per file; 1024 bytes per text; 64 bytes per IBAN input (spaces included); message identifier 1 to 28 characters; names 70 characters; remittance information 140 characters.
